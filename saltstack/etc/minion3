@@ -1,0 +1,34 @@
+# Reviewer Agent - minion3
+# ========================
+master: 192.168.56.10
+id: minion3
+
+# --- Agent Identity (Static Grains) ---
+grains:
+  agent_role: reviewer
+  agent_team: alpha
+  capabilities:
+    - review
+    - validate
+    - approve
+  specialization: quality_assurance
+
+# --- Mine Functions (shared state) ---
+mine_functions:
+  agent.status: []
+  agent.capabilities: []
+  grains.item:
+    - agent_role
+    - agent_team
+
+mine_interval: 10
+
+# --- Beacons (environmental sensing) ---
+beacons:
+  inotify:
+    - files:
+        /srv/agent/tasks:
+          mask:
+            - create
+            - modify
+    - disable_during_state_run: true

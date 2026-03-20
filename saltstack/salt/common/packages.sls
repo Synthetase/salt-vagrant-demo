@@ -4,3 +4,6 @@ common_packages:
       - htop
       - strace
       - vim
+      - python3-cherrypy3
+      - python3-pyinotify
+      - jq
