@@ -1,0 +1,41 @@
+# Remote Spotify web player behind Cloudflare Access.
+#
+# No ports are published on the host. The only way in is the outbound
+# Cloudflare Tunnel, and the tunnel hostname is gated by Cloudflare Access.
+
+services:
+  player:
+    image: lscr.io/linuxserver/chrome:latest   # Google Chrome (bundles Widevine); amd64 only
+    container_name: spotify-player
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+      - TITLE=Music
+      # --app gives a chromeless window pinned to the Spotify web player.
+      - CHROME_CLI=--app=https://open.spotify.com
+    volumes:
+      - player-config:/config          # Chrome profile: keeps the Spotify login
+    shm_size: "1gb"
+    mem_limit: 2g
+    restart: unless-stopped
+    networks:
+      - relay
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: spotify-tunnel
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+    depends_on:
+      - player
+    restart: unless-stopped
+    networks:
+      - relay
+
+networks:
+  relay:
+
+volumes:
+  player-config:
